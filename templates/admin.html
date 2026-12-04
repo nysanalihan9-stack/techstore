@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Админ-панель магазина</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 30px; }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); margin-bottom: 25px; }
+        form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        input, select { padding: 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 14px; }
+        button { grid-column: span 2; padding: 12px; background: #16a085; color: #fff; border: none; border-radius: 5px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #13856e; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #eee; text-align: left; font-size: 14px; }
+        th { background: #f8f9fa; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚙️ Панель управления магазином</h1>
+        <a href="/">← Вернуться на сайт</a>
+    </div>
+
+    <div class="card">
+        <h2>➕ Добавить новый товар</h2>
+        <form action="/admin/add-product" method="post">
+            <input type="text" name="title" placeholder="Название товара (например, MacBook Air M3)" required>
+            <select name="category">
+                <option value="promo">Акция</option>
+                <option value="hit">Хит</option>
+                <option value="new">Новинка</option>
+                <option value="sale">Распродажа</option>
+            </select>
+            <input type="number" name="price" placeholder="Цена в тенге" required>
+            <input type="number" name="stock" placeholder="Количество на складе" required>
+            <input type="text" name="image" placeholder="Ссылка на картинку (необязательно)" style="grid-column: span 2;">
+            <button type="submit">Сохранить товар в базу</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h2>📦 Поступившие заказы ({{ orders|length }})</h2>
+        <table>
+            <tr>
+                <th>№</th>
+                <th>Клиент</th>
+                <th>Телефон</th>
+                <th>Товары</th>
+                <th>Сумма</th>
+                <th>Дата</th>
+            </tr>
+            {% for o in orders %}
+            <tr>
+                <td>#{{ o.id }}</td>
+                <td>{{ o.customer_name }}</td>
+                <td>{{ o.phone }}</td>
+                <td>
+                    {% for item in o['items'] %}
+                         • {{ item.title }} ({{ item.quantity }} шт.)<br>
+                    {% endfor %}
+
+                </td>
+                <td><strong>{{ o.total_formatted }} ₸</strong></td>
+                <td>{{ o.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>💻 Товары на складе ({{ products|length }})</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Категория</th>
+                <th>Название</th>
+                <th>Цена</th>
+                <th>Остаток</th>
+            </tr>
+            {% for p in products %}
+            <tr>
+                <td>{{ p.id }}</td>
+                <td>{{ p.badge }}</td>
+                <td>{{ p.title }}</td>
+                <td>{{ p.price }} ₸</td>
+                <td>{{ p.stock }} шт.</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <div class="card">
+        <h2>👥 Зарегистрированные пользователи ({{ users|length }})</h2>
+        <table>
+            <tr>
+                <th>ID</th>
+                <th>Имя</th>
+                <th>Email</th>
+                <th>Дата регистрации</th>
+            </tr>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.id }}</td>
+                <td>{{ u.name }}</td>
+                <td>{{ u.email }}</td>
+                <td>{{ u.created_at }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+</body>
+</html>

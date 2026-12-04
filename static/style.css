@@ -1,0 +1,17 @@
+nav {
+    background-color: #ffffff;
+    padding: 18px;
+    text-align: center;
+}
+
+nav a {
+    color: #222222;
+    text-decoration: none;
+    font-size: 17px;
+    margin: 15px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #00a99d;
+}
