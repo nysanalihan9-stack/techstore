@@ -85,18 +85,25 @@ def init_db():
         cursor.execute("SELECT COUNT(*) FROM products")
         if cursor.fetchone()[0] == 0:
             initial_products = [
-                ("noutbuki", "Акция", "#ff9f1c", "Ноутбук Acer Nitro V15 ANV15-52 15,6\" + Гарнитура ACER Nitro Headset", 1117142, 81, "https://placehold.co"),
-                ("noutbuki", "Хит", "#e74c3c", "Ноутбук Acer Nitro V16 AI ANV26-42 16\" + Гарнитура Acer Nitro Headset", 1358280, "https://placehold.co"),
-                ("noutbuki", "Новинка", "#16a085", "Игровой ноутбук ASUS ROG Strix G16 RTX 4070", 1490000, 12, "https://placehold.co"),
-                ("noutbuki", "Распродажа", "#8e44ad", "Ноутбук Lenovo Ideapad Slim 5 16IAH8", 429990, 24, "https://placehold.co"),
-
-
-                ("ram", "Хит", "#e74c3c", "Оперативная память Kingston FURY Beast 16GB DDR5 5200MHz", 38500, 45,"placehold.co"),
-                ("ram", "Новинка", "#16a085", "Оперативная память Corsair Vengeance 32GB (2x16GB) DDR5", 74900, 19, "placehold.co"),
-                ("ram", "Акция", "#ff9f1c", "Оперативная память Samsung 8GB DDR4 3200MHz",14200, 110, "placehold.co"),
-
-                ("ssd", "Хит", "#e74c3c", "SSD накопитель Samsung 980 PRO 1TB NVMe M.2", 56000, 30, "placehold.co"),
+                ("noutbuki", "Акция", "#ff9f1c",
+                 "Ноутбук Acer Nitro V15 ANV15-52 15,6\" + Гарнитура ACER Nitro Headset", 1117142, 81,
+                 "https://placehold.co"),
+                ("noutbuki", "Хит", "#e74c3c", "Ноутбук Acer Nitro V16 AI ANV16-42 16\" + Гарнитура Acer Nitro Headset",
+                 1358280, 59, "https://placehold.co"),
+                ("noutbuki", "Новинка", "#16a085", "Игровой ноутбук ASUS ROG Strix G16 RTX 4070", 1490000, 12,
+                 "https://placehold.co"),
+                ("noutbuki", "Распродажа", "#8e44ad", "Ноутбук Lenovo IdeaPad Slim 5 16IAH8", 429990, 24,
+                 "https://placehold.co"),
+                ("ram", "Хит", "#e74c3c", "Оперативная память Kingston FURY Beast 16GB DDR5 5200MHz", 38500, 45,
+                 "https://placehold.co"),
+                ("ram", "Новинка", "#16a085", "Оперативная память Corsair Vengeance 32GB (2x16GB) DDR5", 74900, 19,
+                 "https://placehold.co"),
+                ("ram", "Акция", "#ff9f1c", "Оперативная память Samsung 8GB DDR4 3200MHz", 14200, 110,
+                 "https://placehold.co"),
+                ("ssd", "Хит", "#e74c3c", "SSD накопитель Samsung 980 PRO 1TB NVMe M.2", 56000, 30,
+                 "https://placehold.co")
             ]
+
             cursor.executemany(
                 "INSERT INTO products (category, badge, badge_color, title, price, stock, image) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 initial_products
