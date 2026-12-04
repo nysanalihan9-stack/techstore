@@ -1,81 +1,163 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="ru" xmlns="http://www.w3.org/1999/html">
 <head>
     <meta charset="UTF-8">
     <title>{{ page_title }} - TechStore</title>
-    <link rel="stylesheet" href="/static/style.css">
-       <style>
-        .cat-page { max-width: 1240px; margin: 20px auto; padding: 0 20px; font-family: Arial, sans-serif; }
-        .breadcrumbs { font-size: 13px; color: #888; margin-bottom: 12px; }
-        .breadcrumbs a { color: #16a085; text-decoration: none; }
-        .cat-title { font-size: 28px; margin: 0 0 18px; display: flex; align-items: center; gap: 12px; }
-        .cat-count { font-size: 15px; background: #f1f3f5; padding: 3px 10px; border-radius: 12px; color: #555; }
-        .brand-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-        .brand-tag {
-            padding: 8px 14px; background: #f4f5f7; border-radius: 6px;
-            text-decoration: none; color: #333; font-size: 14px; transition: 0.2s;
+        <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+        body { background-color: #ffffff; color: #111827; padding: 24px 48px; }
+
+        /* Хлебные крошки */
+        .breadcrumbs { font-size: 13px; color: #6b7280; margin-bottom: 12px; }
+        .breadcrumbs a { color: #00a878; text-decoration: none; }
+
+        /* Заголовок + счетчик */
+        .header-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+        .header-row h1 { font-size: 28px; font-weight: 700; color: #111827; }
+        .count-pill { background: #f3f4f6; color: #4b5563; font-size: 14px; font-weight: 600; padding: 4px 12px; border-radius: 999px; }
+
+        /* Плашки фильтров (бренды) */
+        .brand-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+        .brand-btn {
+            background: #f3f4f6; color: #374151; border: none; border-radius: 8px;
+            padding: 8px 14px; font-size: 13px; font-weight: 500; cursor: pointer; text-decoration: none;
         }
-        .brand-tag:hover, .brand-tag.active { background: #16a085; color: #fff; }
-        .cat-body { display: grid; grid-template-columns: 240px 1fr; gap: 24px; }
-        .cat-sidebar { background: #fff; border: 1px solid #eee; border-radius: 8px; padding: 16px; height: fit-content; }
-        .cat-sidebar h4 { margin: 0 0 12px; font-size: 16px; }
-        .cat-sidebar a { display: block; padding: 7px 0; color: #333; text-decoration: none; font-size: 14px; }
-        .cat-sidebar a:hover { color: #16a085; }
+        .brand-btn:hover { background: #e5e7eb; }
+        .brand-btn.active { background: #00a878; color: #ffffff; }
+
+        /* Основной макет: слева категории (240px), справа товары */
+        .catalog-container { display: grid; grid-template-columns: 240px 1fr; gap: 28px; align-items: start; }
+
+        /* Левая колонка */
+        .sidebar { border: 1px solid #f3f4f6; border-radius: 12px; padding: 16px; }
+        .sidebar-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; }
+        .cat-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+        .cat-link { text-decoration: none; color: #6b7280; font-size: 14px; display: block; padding: 4px 0; }
+        .cat-link:hover { color: #000000; }
+        /* Активная категория — черная и жирная */
+        .cat-link.active { color: #000000; font-weight: 700; }
+
+        /* Сетка карточек в 4 колонки */
+        .products-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+
+        /* Карточка товара как на 2-м фото */
+        .product-card {
+            background: #ffffff; border: 1px solid #e5e7eb; border-radius: 12px;
+            padding: 16px; display: flex; flex-direction: column; justify-content: space-between;
+            position: relative; transition: box-shadow 0.2s;
+        }
+        .product-card:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06); }
+
+        .badge {
+            position: absolute; top: 14px; left: 14px; color: #ffffff;
+            font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; z-index: 2;
+        }
+
+        /* Иконки справа (сравнение / избранное) */
+        .card-actions {
+            position: absolute; top: 14px; right: 14px;
+            display: flex; flex-direction: column; gap: 6px; z-index: 2;
+        }
+        .icon-btn {
+            width: 28px; height: 28px; border-radius: 50%; background: #f9fafb;
+            border: 1px solid #e5e7eb; display: flex; align-items: center; justify-content: center;
+            font-size: 13px; color: #6b7280; cursor: pointer;
+        }
+
+        .product-img { width: 100%; height: 170px; object-fit: contain; margin: 14px 0 18px 0; }
+
+        .price { font-size: 18px; font-weight: 700; color: #111827; margin-bottom: 8px; }
+        .title { font-size: 13px; color: #374151; line-height: 1.4; margin-bottom: 12px; min-height: 36px; }
+
+        .meta-row { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #9ca3af; margin-bottom: 16px; }
+        .stock-ok { color: #16a34a; font-weight: 500; }
+
+        /* Зеленая кнопка «В корзину» */
+        .btn-cart {
+            background-color: #00a878; color: #ffffff; border: none; border-radius: 8px;
+            padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; width: fit-content;
+        }
+        .btn-cart:hover { background-color: #008f65; }
     </style>
 </head>
 <body>
-<div class="cat-page">
-    <div class="breadcrumbs">
-        <a href="/">Главная</a> > <a href="/catalog/{{ category_slug }}">Каталог</a> > {{ page_title }}
+
+<div class="breadcrumbs">
+        <a href="/">Главная</a> &gt; <a href="/catalog/noutbuki">Каталог</a> &gt; {{ page_title }}
     </div>
 
-    <h1 class="cat-title">
-        {{ page_title }} <span class="cat-count">{{ products| length }}</span>
-    </h1>
+    <div  class="header-row">
+        <h1>{{ page_title }}</h1>
+        <span class="count-pill"> {{ products | length }}</span>
+    </div>
 
-<div class="brand-tags">
-    <a href="/catalog/{{ category_slug }}" class="brand-tag {% if not active_brand %}active{% endif %}">Все</a>
-    {% for b in ['Apple', 'HP', 'Lenovo', 'ASUS', 'Acer', 'Dell', 'MSI'] %}
-     <a href="/catalog/{{ category_slug }}?brand={{ b }}"
-        class="brand-tag {%if active_brand == b %}active{% endif %}">{{ b }}</a>
-    {% endfor %}
+<div class="brand-filters">
+        <a href="/catalog/{{ active_category }}" class="brand-btn active">Все</a>
+        <a href="#" class="brand-btn">Apple</a>
+        <a href="#" class="brand-btn">HP</a>
+        <a href="#" class="brand-btn">Lenovo</a>
+        <a href="#" class="brand-btn">ASUS</a>
+        <a href="#" class="brand-btn">Acer</a>
+        <a href="#" class="brand-btn">Dell</a>
+        <a href="#" class="brand-btn">MSI</a>
 </div>
 
-<div class="cat-body">
-    <aside class="cat-sidebar">
-        <h4>Категория</h4>
-        <a href="/catalog/noutbuki"><strong>Ноутбуки</strong></a>
-        <a href="/catalog/ram">Оперативная память</a>
-        <a href="/catalog/ssd">Жесткие диски и SDD</a>
-        <a href="/catalog/kompyutery">Компьютеры</a>
-        <a href="/catalog/monobloki">Моноблоки</a>
-        <a href="/catalog/monitory">Мониторы</a>
+<div class="catalog-container">
+
+    <aside class="sidebar">
+        <div class="sidebar-title">Категория <span>⌄</span></div>
+        <ul class="cat-list">
+            {% for cat in categories %}
+            <li>
+                <a href="/catalog/{{ cat.slug }}"
+                   class="cat-link {% if cat.slug == active_category %}active{% endif %}">
+                    {{ cat.name }}
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
     </aside>
-    <div class="promo-grid">
-        {% for item in products %}
-        <div class="promo-product" style="display: flex;">
-            <div class="promo-top">
-                <span class="promo-badge" data-color="{{ item.badge_color }}">{{ item.badge }}</span>
-                <img src="{{ item.image }}" alt="{{ item.title }}">
-            </div>
-            <div class="promo-price">{{ item.price_formatted }} Тенге</div>
-            <p class="promo-title">{{ item.title }}</p>
-            <div class="promo-meta">
-                <span>★ 0 💬 0</span>
-                <span class="promo-stock">✔ В наличии: {{ item.stock }}</span>
-            </div>
-            <a href="/" class="promo-bth" style="text-align: center; text-decoration: none;">Купить на главной</a>
-        </div>
-        {% endfor %}
+
+<main class="products-grid">
+    {% for item in products %}
+    <div class="product-card">
+        {% if item.badge %}
+           <span class="badge" style="background-color: {{ item.badge_color }};">{{ item.badge }}</span>
+        {% endif %}
+
+    <div class="card-actions">
+        <button class="icon-bth" title="В сравнение"📊</button>
+        <button class="icon-btn" title="В избранное">♡</button>
     </div>
 
-  </div>
+    <img src=" {{item.image }}" alt="{{ item.title }}" class="product-img">
+
+    <div>
+        <div class="price">{{ item.price_formated }} Тенге</div>
+        <div class="title">{{ item.title }}</div>
+        <div class="meta-row">
+             <span>★ 0</span>
+             <span>💬 0</span>
+             <span class="stock-ok">✓ В наличии: {{ item.stock }}</span>
+        </div>
+        <button class="btn-cart">В корзину</button>
+    </div>
+    </div>
+     {% endfor %}
+</main>
 </div>
 
-<script>
-    document.querySelectorAll('.promo-badge').forEach(badge => {
-        badge.style.backgroundColor = badge.dataset.color;
-    });
-</script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+</main>
+
+
+</div>

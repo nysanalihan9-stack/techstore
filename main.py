@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from pandas.core.indexes import category
 from pydantic import BaseModel
 
 app = FastAPI()
@@ -85,25 +86,28 @@ def init_db():
         cursor.execute("SELECT COUNT(*) FROM products")
         if cursor.fetchone()[0] == 0:
             initial_products = [
-                ("noutbuki", "Акция", "#ff9f1c",
-                 "Ноутбук Acer Nitro V15 ANV15-52 15,6\" + Гарнитура ACER Nitro Headset", 1117142, 81,
+                # Ноутбуки
+                ("noutbuki", "Акция", "#ff9f1c", "Ноутбук Acer Nitro V15 ANV15-52 15,6\"", 1117142, 81,
                  "https://placehold.co"),
-                ("noutbuki", "Хит", "#e74c3c", "Ноутбук Acer Nitro V16 AI ANV16-42 16\" + Гарнитура Acer Nitro Headset",
-                 1358280, 59, "https://placehold.co"),
+                ("noutbuki", "Хит", "#e74c3c", "Ноутбук Acer Nitro V16 AI ANV16-42 16\"", 1358280, 59,
+                 "https://placehold.co"),
                 ("noutbuki", "Новинка", "#16a085", "Игровой ноутбук ASUS ROG Strix G16 RTX 4070", 1490000, 12,
                  "https://placehold.co"),
                 ("noutbuki", "Распродажа", "#8e44ad", "Ноутбук Lenovo IdeaPad Slim 5 16IAH8", 429990, 24,
                  "https://placehold.co"),
+
+                # Оперативная память
                 ("ram", "Хит", "#e74c3c", "Оперативная память Kingston FURY Beast 16GB DDR5 5200MHz", 38500, 45,
                  "https://placehold.co"),
                 ("ram", "Новинка", "#16a085", "Оперативная память Corsair Vengeance 32GB (2x16GB) DDR5", 74900, 19,
                  "https://placehold.co"),
                 ("ram", "Акция", "#ff9f1c", "Оперативная память Samsung 8GB DDR4 3200MHz", 14200, 110,
                  "https://placehold.co"),
+
+                # Жесткие диски и SSD
                 ("ssd", "Хит", "#e74c3c", "SSD накопитель Samsung 980 PRO 1TB NVMe M.2", 56000, 30,
                  "https://placehold.co")
             ]
-
             cursor.executemany(
                 "INSERT INTO products (category, badge, badge_color, title, price, stock, image) VALUES (?, ?, ?, ?, ?, ?, ?)",
                 initial_products
@@ -223,30 +227,34 @@ async def create_order(order: OrderCreate):
         print(f"🔥 НОВЫЙ ЗАКАЗ №{order_id} от {order.customer_name} ({order.phone}) на сумму {order.total_price} ₸")
     return {"status": "success", "order_id": order_id}
 
+
 @app.get("/catalog/{category_slug}", response_class=HTMLResponse)
 async def catalog_page(request: Request, category_slug: str, brand: str = None):
     current_user = get_current_user(request)
+
+    categories = [
+        {"slug": "noutbuki", "name": "Ноутбуки"},
+        {"slug": "ram", "name": "Оперативная память"},
+        {"slug": "ssd", "name": "Жесткие диски и SSD"},
+        {"slug": "kompyutery", "name": "Компьютеры"},
+        {"slug": "monobloki", "name": "Моноблоки"},
+        {"slug": "monitory", "name": "Мониторы"},
+    ]
+
     category_names = {
         "noutbuki": "Ноутбуки в Астане",
-        "kompyutery": "Компьютеры и комплектующие",
-        "monobloki": "Моноблоки",
-        "monitory": "Мониторы и аксессуары",
-        "smartfony": "Смартфоны и гаджеты",
         "ram": "Оперативная память",
-        "ssd": "Жесткие диски и SSD"
+        "ssd": "Жесткие диски и SSD",
+        "kompyutery": "Компьютеры",
+        "monobloki": "Моноблоки",
+        "monitory": "Мониторы",
     }
-    page_title = category_names.get(category_slug, "Каталог товаров")
+    page_title = category_names.get(category_slug, "Каталог")
 
     with sqlite3.connect(DB_NAME) as conn:
         conn.row_factory = sqlite3.Row
-        if brand:
-            rows = conn.execute(
-                "SELECT * FROM products WHERE title LIKE ?",
-                (f"%{brand}%",)
-            ).fetchall()
-        else:
-            rows = conn.execute("SELECT * FROM products").fetchall()
-
+        # Фильтр строго по выбранной категории
+        rows = conn.execute("SELECT * FROM products WHERE category = ?", (category_slug,)).fetchall()
         products = []
         for r in rows:
             item = dict(r)
@@ -258,9 +266,9 @@ async def catalog_page(request: Request, category_slug: str, brand: str = None):
         name="catalog.html",
         context={
             "products": products,
+            "categories": categories,
+            "active_category": category_slug,
             "page_title": page_title,
-            "category_slug": category_slug,
-            "active_brand": brand,
             "user": current_user
         }
     )
