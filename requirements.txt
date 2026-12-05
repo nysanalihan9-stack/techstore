@@ -3,3 +3,6 @@ uvicorn
 jinja2
 python-multipart
 pydantic
+sqlalchemy
+psycopg2-binary
+nullable

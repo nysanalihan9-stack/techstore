@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru" xmlns="http://www.w3.org/1999/html">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>{{ page_title }} - TechStore</title>
-        <style>
+    <title>{{ page_title }} — TechStore</title>
+    <style>
         * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
         body { background-color: #ffffff; color: #111827; padding: 24px 48px; }
 
@@ -82,16 +82,16 @@
 </head>
 <body>
 
-<div class="breadcrumbs">
+    <div class="breadcrumbs">
         <a href="/">Главная</a> &gt; <a href="/catalog/noutbuki">Каталог</a> &gt; {{ page_title }}
     </div>
 
-    <div  class="header-row">
+    <div class="header-row">
         <h1>{{ page_title }}</h1>
-        <span class="count-pill"> {{ products | length }}</span>
+        <span class="count-pill">{{ products|length }}</span>
     </div>
 
-<div class="brand-filters">
+    <div class="brand-filters">
         <a href="/catalog/{{ active_category }}" class="brand-btn active">Все</a>
         <a href="#" class="brand-btn">Apple</a>
         <a href="#" class="brand-btn">HP</a>
@@ -100,64 +100,53 @@
         <a href="#" class="brand-btn">Acer</a>
         <a href="#" class="brand-btn">Dell</a>
         <a href="#" class="brand-btn">MSI</a>
-</div>
+    </div>
 
-<div class="catalog-container">
+    <div class="catalog-container">
+        <!-- Левое меню категорий -->
+        <aside class="sidebar">
+            <div class="sidebar-title">Категория <span>⌄</span></div>
+            <ul class="cat-list">
+                {% for cat in categories %}
+                <li>
+                    <a href="/catalog/{{ cat.slug }}"
+                       class="cat-link {% if cat.slug == active_category %}active{% endif %}">
+                        {{ cat.name }}
+                    </a>
+                </li>
+                {% endfor %}
+            </ul>
+        </aside>
 
-    <aside class="sidebar">
-        <div class="sidebar-title">Категория <span>⌄</span></div>
-        <ul class="cat-list">
-            {% for cat in categories %}
-            <li>
-                <a href="/catalog/{{ cat.slug }}"
-                   class="cat-link {% if cat.slug == active_category %}active{% endif %}">
-                    {{ cat.name }}
-                </a>
-            </li>
+        <!-- Сетка товаров в 4 колонки -->
+        <main class="products-grid">
+            {% for item in products %}
+            <div class="product-card">
+                {% if item.badge %}
+                    <span class="badge" style="--bg: {{ item.badge_color }}; background-color: var(--bg);">{{ item.badge }}</span>
+
+                {% endif %}
+
+                <div class="card-actions">
+                    <button class="icon-btn" title="В сравнение">📊</button>
+                    <button class="icon-btn" title="В избранное">♡</button>
+                </div>
+
+                <img src="{{ item.image }}" alt="{{ item.title }}" class="product-img">
+
+                <div>
+                    <div class="price">{{ item.price_formatted }} Теңге</div>
+                    <div class="title">{{ item.title }}</div>
+                    <div class="meta-row">
+                        <span>★ 0</span>
+                        <span>💬 0</span>
+                        <span class="stock-ok">✓ В наличии: {{ item.stock }}</span>
+                    </div>
+                    <button class="btn-cart">В корзину</button>
+                </div>
+            </div>
             {% endfor %}
-        </ul>
-    </aside>
-
-<main class="products-grid">
-    {% for item in products %}
-    <div class="product-card">
-        {% if item.badge %}
-           <span class="badge" style="background-color: {{ item.badge_color }};">{{ item.badge }}</span>
-        {% endif %}
-
-    <div class="card-actions">
-        <button class="icon-bth" title="В сравнение"📊</button>
-        <button class="icon-btn" title="В избранное">♡</button>
+        </main>
     </div>
-
-    <img src=" {{item.image }}" alt="{{ item.title }}" class="product-img">
-
-    <div>
-        <div class="price">{{ item.price_formated }} Тенге</div>
-        <div class="title">{{ item.title }}</div>
-        <div class="meta-row">
-             <span>★ 0</span>
-             <span>💬 0</span>
-             <span class="stock-ok">✓ В наличии: {{ item.stock }}</span>
-        </div>
-        <button class="btn-cart">В корзину</button>
-    </div>
-    </div>
-     {% endfor %}
-</main>
-</div>
-
 </body>
 </html>
-
-
-
-
-
-
-
-
-</main>
-
-
-</div>
