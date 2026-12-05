@@ -19,3 +19,33 @@ Base = declarative_base()
 
 class User(Base):
     __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, index=True)
+    name = Column(String, nullable=False)
+    email = Column(String, unique=True, index=True, nullable=False)
+    password_hash = Column(String, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class Product(Base):
+    __tablename__ = "products"
+
+    id = Column(Integer, primary_key=True, index=True)
+    category = Column(String, index=True)
+    badge = Column(String, nullable=True)
+    badge_color = Column(String, nullable=True)
+    title = Column(String, nullable=False)
+    price = Column(Integer, nullable=False)
+    stock = Column(Integer, default=0)
+    image = Column(String)
+
+
+class Order(Base):
+    __tablename__ = "orders"
+
+    id = Column(Integer, primary_key=True, index=True)
+    customer_name = Column(String)
+    phone = Column(String)
+    items_json = Column(Text)
+    total_price = Column(Integer)
+    created_at = Column(DateTime, default=datetime.utcnow)
